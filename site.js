@@ -44,7 +44,7 @@ function chapter(){
  target.innerHTML='<div class="gallery">'+images.filter(i=>i.startsWith('ch'+num(ch)+'_')).map(i=>'<button class="figure"><img loading="lazy" src="assets/'+i+'" alt="课件">第 '+parseInt(i.split('_p')[1])+' 页</button>').join('')+'</div>'
  }else if(tab==='tree'){tree(target)}
  else{
- target.innerHTML='<div class="line"><h2>章节要点</h2><button id="exam">'+icon('star')+'真题重点</button></div><div id="items"></div><details><summary>章节说明</summary>'+content(ch)+'</details>'
+ target.innerHTML='<div class="line"><h2>章节要点</h2><button id="exam">'+icon('star')+'真题重点</button></div><div id="items"></div><details '+(ch.id==='ch15'?'open':'')+'><summary>章节说明</summary>'+content(ch)+'</details>'
  function listing(){
  let list=filter?flat(ch).slice(1).filter(n=>n.gap||n.hl==='p'):kids(ch)
  $('#items').innerHTML=list.length?rows(list):'<p>本章暂无真题标记。</p>'
@@ -77,6 +77,7 @@ function tree(target){
 }
 function content(n){
  let body=''
+ if(/^c1_5_[1-5]$/.test(n.id))body='<section><h3>技术要点</h3>'+n.title.split('：').slice(1).join('：')+'</section>' 
  function section(title,h){if(h)body+='<section><h3>'+title+'</h3>'+h+'</section>'}
  section('知识讲解',(n.plain||'')+(n.analogy?'<blockquote>'+n.analogy+'</blockquote>':''))
  section('核心公式',(n.formula?'<div class="equation">'+n.formula+'</div>':'')+(n.symbols?'<div class="scroll"><table><tr><th>符号</th><th>中文含义</th><th>物理意义 / 单位</th></tr>'+n.symbols.map(s=>'<tr>'+s.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>':'')+(n.intuition||''))
@@ -89,7 +90,7 @@ function content(n){
 function article(){
  let n=cur,p=n.parent,crumb=[],list=flat(ch),i=list.indexOf(n)
  while(p){crumb.unshift('<a href="#'+p.id+'">'+(p===ch?label(p)+' '+name(p):p.title)+'</a>');p=p.parent}
- main.innerHTML='<div class="crumb">'+crumb.join(' / ')+'</div><article><h1>'+n.title+'</h1><div class="tags">'+[n.gap?'历年真题':'',...n.tags||[]].filter(Boolean).map(t=>'<em>'+t+'</em>').join('')+'</div><div class="line"><button id="master"></button><button id="highlight">'+icon('pen')+'荧光笔</button></div>'+content(n)+(kids(n).length?'<h3>下级知识点</h3>'+rows(kids(n)):'')+'</article><footer><a href="#'+list[i-1].id+'">← '+(i===1?'章节目录':'上一条')+'</a><a href="#'+(list[i+1]||ch).id+'">'+(list[i+1]?'下一条':'章节目录')+' →</a></footer>'
+ main.innerHTML='<div class="crumb">'+crumb.join(' / ')+'</div><article><h1>'+(/^c1_5_[1-5]$/.test(n.id)?n.title.split('：')[0]:n.title)+'</h1><div class="tags">'+[n.gap?'历年真题':'',...n.tags||[]].filter(Boolean).map(t=>'<em>'+t+'</em>').join('')+'</div><div class="line"><button id="master"></button><button id="highlight">'+icon('pen')+'荧光笔</button></div>'+content(n)+(kids(n).length?'<h3>下级知识点</h3>'+rows(kids(n)):'')+'</article><footer><a href="#'+list[i-1].id+'">← '+(i===1?'章节目录':'上一条')+'</a><a href="#'+(list[i+1]||ch).id+'">'+(list[i+1]?'下一条':'章节目录')+' →</a></footer>'
  const master=$('#master'),hl=$('#highlight')
  function sync(){master.innerHTML=icon('check')+(done.has(n.id)?'已掌握':'标记掌握');master.classList.toggle('on',done.has(n.id));hl.classList.toggle('on',!document.body.classList.contains('off'));progress()}
  master.onclick=()=>{if(done.has(n.id))done.delete(n.id);else done.add(n.id);try{localStorage.sensorDone=JSON.stringify([...done])}catch{}sync()}
@@ -105,6 +106,10 @@ function render(){
  if(!cur){main.innerHTML='<article class="note">'+notes[key]+'</article>'}
  else if(cur===ch)chapter()
  else article()
+ if(key==='review'){
+ const order=[3,4,5,8,6,7,9,10,11,14,2,1,12,13,15]
+ $('article h1').insertAdjacentHTML('afterend','<h3>建议复习顺序</h3><div class="route">'+order.map(i=>'<a href="#'+groups[0][i-1].id+'">'+(i===15?'设计专题':'第'+i+'章')+'</a>').join(' → ')+'</div>')
+ }
  document.title=main.querySelector('h1').textContent+' · 传感器与检测技术'
  math(main);main.scrollTo(0,0)
 }

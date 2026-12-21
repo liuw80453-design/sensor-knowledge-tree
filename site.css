@@ -51,3 +51,4 @@ article,details{padding:16px;font-size:15px}article h1{font-size:21px}.note h2,h
 .note li{max-width:100%}.row span{min-width:0}.row .katex-html{display:block}
 @media(max-width:700px){.hero:after{background-position:22% center}}
 .katex,.scroll,.equation,.katex-display,article section,details section,.note p{position:relative}.note li{overflow-wrap:anywhere}.note strong,.note mark{max-width:100%}
+.route a{color:var(--green);display:inline-block;padding:3px 6px}.route a:hover{text-decoration:underline}
